@@ -16,9 +16,12 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
+          CAP=$(node -p "require('@capacitor/core/package.json').version.split('.')[0]")
+          npm install @capacitor-mlkit/barcode-scanning@$CAP
           npx cap init EkiiExam com.ekii.exam --web-dir=www
           npx cap add android
           sed -i 's|<uses-permission android:name="android.permission.INTERNET" />|<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />|' android/app/src/main/AndroidManifest.xml
+          sed -i 's|</application>|    <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode_ui" />\n    </application>|' android/app/src/main/AndroidManifest.xml
           npx cap sync android
           cd android && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
